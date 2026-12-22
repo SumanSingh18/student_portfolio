@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{ owner.full_name }}'s Portfolio</title>
+
+    <!-- Poppins Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+      }
+
+      .container {
+        max-width: 900px;
+        width: 90%;
+        margin: 40px auto;
+      }
+
+      h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 25px;
+        font-weight: 600;
+      }
+
+      .card {
+        background: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 15px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+      }
+
+      h3 {
+        border-left: 5px solid rgb(200, 230, 249);
+        padding-left: 10px;
+        margin-bottom: 12px;
+        color: #2c3e50;
+        font-weight: 600;
+      }
+
+      p {
+        margin: 6px 0;
+        color: #444;
+        line-height: 1.5;
+      }
+
+      ul {
+        padding-left: 20px;
+        color: #444;
+      }
+
+      /* IMAGE SECTION */
+      .image-card {
+        height: 320px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgb(235, 245, 252);
+        border-radius: 15px;
+        overflow: hidden;
+      }
+
+      .image-card img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+
+      /*  PROJECT BOX */
+      .project-box {
+        background: rgb(235, 245, 252);
+        padding: 12px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        transition: transform 0.2s ease;
+      }
+
+      .project-box:hover {
+        transform: scale(1.02);
+      }
+
+      /* GRID FOR DETAILS */
+      .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      @media (max-width: 600px) {
+        .details-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>{{ owner.full_name }}'s Portfolio</h2>
+
+      <!-- IMAGE -->
+      <div class="card image-card">
+        {% if owner.profile_pic %}
+        <img src="/uploads/{{ owner.profile_pic }}" alt="Profile Photo" />
+        {% else %}
+        <img src="https://via.placeholder.com/300" alt="Profile Photo" />
+        {% endif %}
+      </div>
+
+      <!-- PERSONAL -->
+      <div class="card">
+        <h3>Personal Details</h3>
+
+        <div class="details-grid">
+          <p><b>Name:</b> {{ owner.full_name }}</p>
+          <p><b>Email:</b> {{ owner.email }}</p>
+          <p><b>About:</b> {{ owner.bio or 'No bio provided' }}</p>
+        </div>
+      </div>
+
+      <!-- EDUCATION -->
+      <div class="card">
+        <h3>Education</h3>
+        <ul>
+          {% for f in grouped_files.get('Education', []) %}
+            <li>
+              {{ f.title }}{% if f.description %} — {{ f.description }}{% endif %}
+              {% if f.cert_file %}
+                &nbsp;<a href="/uploads/{{ f.cert_file }}" target="_blank"
+                         style="font-size:0.82rem; color:#4facfe;">📎 View Certificate</a>
+              {% endif %}
+            </li>
+          {% else %}
+            <li>No education added yet</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="card">
+        <h3>Projects</h3>
+        {% for f in grouped_files.get('Project', []) %}
+          <div class="project-box">
+            <b>{{ f.title }}</b>
+            {% if f.description %}<p>{{ f.description }}</p>{% endif %}
+          </div>
+        {% else %}
+          <p>No projects added yet</p>
+        {% endfor %}
+      </div>
+
+      <!-- SKILLS -->
+      <div class="card">
+        <h3>Skills</h3>
+        <ul>
+          {% for f in grouped_files.get('Skill', []) %}
+            <li>{{ f.title }}</li>
+          {% else %}
+            <li>No skills added yet</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- COURSES -->
+      <div class="card">
+        <h3>Courses</h3>
+        <ul>
+          {% for f in grouped_files.get('Course', []) %}
+            <li>
+              {{ f.title }}{% if f.description %} — {{ f.description }}{% endif %}
+              {% if f.cert_file %}
+                &nbsp;<a href="/uploads/{{ f.cert_file }}" target="_blank"
+                         style="font-size:0.82rem; color:#4facfe;">📎 View Certificate</a>
+              {% endif %}
+            </li>
+          {% else %}
+            <li>No courses added yet</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div> <!-- closes .container -->
+    <script>
+      const viewerToken = "{{ vr.viewer_token }}";
+      // Check access every 60 seconds
+      setInterval(function() {
+        fetch('/portfolio/' + viewerToken + '/check-access')
+        .then(r => r.json())
+        .then(data => {
+          if (!data.valid) {
+            window.location.href = '/portfolio-closed';
+          }
+        })
+        .catch(() => {});
+      }, 60000);
+      // Also check when user comes back to tab after being away
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) {
+          fetch('/portfolio/' + viewerToken + '/check-access')
+          .then(r => r.json())
+          .then(data => {
+            if (!data.valid) {
+              window.location.href = '/portfolio-closed';
+            }
+          })
+          .catch(() => {});
+        }
+      });
+    </script>
+  </body>
+</html>

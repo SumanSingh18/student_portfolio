@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile Upload</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  background: linear-gradient(135deg, #3a95e0, #00d4df);
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+.card{
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(12px);
+  padding:20px;
+  border-radius:15px;
+  margin-bottom:20px;
+  color:white;
+  box-shadow:0 8px 25px rgba(0,0,0,0.2);
+}
+
+h2,h3{
+  margin-bottom:10px;
+}
+
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:8px;
+  border:none;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  background:#ff7eb3;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.add-btn{
+  background:#00c9a7;
+  margin-top:10px;
+}
+
+/* ── Certificate entry wrapper ── */
+.entry-block {
+  background: rgba(255,255,255,0.15);
+  border-radius:10px;
+  padding:12px;
+  margin-bottom:12px;
+  position: relative;
+}
+
+.entry-block input[type="text"],
+.entry-block textarea {
+  margin-bottom: 4px;
+}
+
+/* File input styling */
+.cert-label {
+  display: block;
+  font-size: 0.82rem;
+  opacity: 0.85;
+  margin: 6px 0 2px;
+}
+
+input[type="file"] {
+  background: rgba(255,255,255,0.85);
+  color: #333;
+  font-size: 0.85rem;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+
+.existing-cert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+.existing-cert a {
+  color: #ffe; 
+  text-decoration: underline;
+}
+
+.remove-btn {
+  background: rgba(255,80,80,0.7);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  width: auto;
+  margin-top: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2 style="color:white;">Create Your Profile</h2>
+
+
+<form method="POST" action="{{ url_for('portfolio.upload') }}" enctype="multipart/form-data">
+
+<div class="card">
+<h3>👤 Personal Details</h3>
+
+<input name="name" placeholder="Full Name" value="{{ user.full_name or '' }}" required>
+<input type="date" name="dob" value="{{ user.dob or '' }}">
+<input name="email" placeholder="Email" value="{{ user.email or '' }}" required>
+<input name="contact" placeholder="Contact Number" value="{{ user.contact or '' }}">
+<input name="address" placeholder="Address"  value="{{ user.address or '' }}">
+
+<textarea name="about" placeholder="About Yourself">{{ user.bio or '' }}</textarea>
+
+</div>
+
+<div class="card">
+<h3>🎓 Education</h3>
+
+<div id="educationSection">
+  {% if existing.education %}
+    {% for item in existing.education %}
+      <div class="entry-block">
+        <input type="text"
+               name="education[]"
+               placeholder="School/College | Course | Result"
+               value="{{ item.title }}">
+
+        <label class="cert-label">📎 Certificate (PDF/JPG/PNG — optional)</label>
+        <input type="file"
+               name="education_cert[]"
+               accept=".pdf,.png,.jpg,.jpeg">
+
+        {% if item.cert_file %}
+          <div class="existing-cert">
+            ✅ Current certificate:
+            <a href="/uploads/{{ item.cert_file }}" target="_blank">View</a>
+          </div>
+          <!-- Pass existing cert filename so backend can preserve it if no new file uploaded -->
+          <input type="hidden" name="education_cert_existing[]" value="{{ item.cert_file }}">
+        {% else %}
+          <input type="hidden" name="education_cert_existing[]" value="">
+        {% endif %}
+
+        <button type="button" class="remove-btn" onclick="removeBlock(this)">✕ Remove</button>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="entry-block">
+      <input type="text"
+             name="education[]"
+             placeholder="School/College | Course | Result">
+
+      <label class="cert-label">📎 Certificate (PDF/JPG/PNG — optional)</label>
+      <input type="file"
+             name="education_cert[]"
+             accept=".pdf,.png,.jpg,.jpeg">
+
+      <input type="hidden" name="education_cert_existing[]" value="">
+    </div>
+  {% endif %}
+</div>
+
+<button type="button" class="add-btn" onclick="addEducation()">
++ Add Education
+</button>
+
+</div>
+
+<div class="card">
+<h3>🚀 Projects</h3>
+
+<div id="projectSection">
+  {% if existing.projects %}
+    {% for item in existing.projects %}
+      <div class="entry-block">
+        <input name="projects[]"
+               placeholder="Project Title"
+               value="{{ item.title }}">
+        <textarea name="projects_desc[]"
+                  placeholder="Project Description">{{ item.description or '' }}</textarea>
+        <button type="button" class="remove-btn" onclick="removeBlock(this)">✕ Remove</button>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="entry-block">
+      <input name="projects[]" placeholder="Project Title">
+      <textarea name="projects_desc[]"
+                placeholder="Project Description"></textarea>
+    </div>
+  {% endif %}
+</div>
+
+<button type="button" class="add-btn" onclick="addProject()">
++ Add Project
+</button>
+
+</div>
+
+<!-- SKILLS -->
+<div class="card">
+<h3>🛠 Skills</h3>
+
+<div id="skillSection">
+  {% if existing.skills %}
+    {% for item in existing.skills %}
+      <input name="skills[]"
+             placeholder="Skill (e.g. HTML)"
+             value="{{ item.title }}">
+    {% endfor %}
+  {% else %}
+    <input name="skills[]" placeholder="Skill (e.g. HTML)">
+  {% endif %}
+</div>
+
+<button type="button" class="add-btn" onclick="addField('skillSection','skills[]')">
++ Add Skill
+</button>
+
+</div>
+
+<div class="card">
+<h3>📚 Courses / Certifications</h3>
+
+<div id="courseSection">
+  {% if existing.courses %}
+    {% for item in existing.courses %}
+      <div class="entry-block">
+        <input type="text"
+               name="courses[]"
+               placeholder="Course | Platform | Year"
+               value="{{ item.title }}">
+
+        <label class="cert-label">📎 Certificate (PDF/JPG/PNG — optional)</label>
+        <input type="file"
+               name="course_cert[]"
+               accept=".pdf,.png,.jpg,.jpeg">
+
+        {% if item.cert_file %}
+          <div class="existing-cert">
+            ✅ Current certificate:
+            <a href="/uploads/{{ item.cert_file }}" target="_blank">View</a>
+          </div>
+          <input type="hidden" name="course_cert_existing[]" value="{{ item.cert_file }}">
+        {% else %}
+          <input type="hidden" name="course_cert_existing[]" value="">
+        {% endif %}
+
+        <button type="button" class="remove-btn" onclick="removeBlock(this)">✕ Remove</button>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="entry-block">
+      <input type="text"
+             name="courses[]"
+             placeholder="Course | Platform | Year">
+
+      <label class="cert-label">📎 Certificate (PDF/JPG/PNG — optional)</label>
+      <input type="file"
+             name="course_cert[]"
+             accept=".pdf,.png,.jpg,.jpeg">
+
+      <input type="hidden" name="course_cert_existing[]" value="">
+    </div>
+  {% endif %}
+</div>
+
+<button type="button" class="add-btn" onclick="addCourse()">
++ Add Course
+</button>
+
+</div>
+
+<div class="card">
+<h3>📷 Profile Photo</h3>
+
+{% if user.profile_pic %}
+  <p style="color:white; margin-bottom:8px;">
+    Current photo:
+    <img src="/uploads/{{ user.profile_pic }}"
+         style="width:60px; height:60px; border-radius:50%;
+                vertical-align:middle; margin-left:8px;">
+  </p>
+{% endif %}
+
+<input type="file"
+       name="file"
+       accept=".png,.jpg,.jpeg,.gif,.webp">
+<p style="font-size:0.8rem; opacity:0.8; margin-top:4px;">
+  Leave empty to keep current photo
+</p>
+</div>
+
+<button type="submit">Save Profile</button>
+
+</form>
+
+</div>
+
+<script>
+
+
+function removeBlock(btn) {
+  btn.closest('.entry-block').remove();
+}
+
+
+function addField(sectionId, name){
+  const input = document.createElement("input");
+  input.name  = name;
+  input.placeholder = "Add more";
+  document.getElementById(sectionId).appendChild(input);
+}
+
+
+function addEducation() {
+  const block = document.createElement("div");
+  block.className = "entry-block";
+  block.innerHTML = `
+    <input type="text" name="education[]" placeholder="School/College | Course | Result">
+    <label class="cert-label">📎 Certificate (PDF/JPG/PNG — optional)</label>
+    <input type="file" name="education_cert[]" accept=".pdf,.png,.jpg,.jpeg">
+    <input type="hidden" name="education_cert_existing[]" value="">
+    <button type="button" class="remove-btn" onclick="removeBlock(this)">✕ Remove</button>
+  `;
+  document.getElementById("educationSection").appendChild(block);
+}
+
+function addCourse() {
+  const block = document.createElement("div");
+  block.className = "entry-block";
+  block.innerHTML = `
+    <input type="text" name="courses[]" placeholder="Course | Platform | Year">
+    <label class="cert-label">📎 Certificate (PDF/JPG/PNG — optional)</label>
+    <input type="file" name="course_cert[]" accept=".pdf,.png,.jpg,.jpeg">
+    <input type="hidden" name="course_cert_existing[]" value="">
+    <button type="button" class="remove-btn" onclick="removeBlock(this)">✕ Remove</button>
+  `;
+  document.getElementById("courseSection").appendChild(block);
+}
+
+
+function addProject(){
+  const block = document.createElement("div");
+  block.className = "entry-block";
+  block.innerHTML = `
+    <input name="projects[]" placeholder="Project Title">
+    <textarea name="projects_desc[]" placeholder="Project Description"></textarea>
+    <button type="button" class="remove-btn" onclick="removeBlock(this)">✕ Remove</button>
+  `;
+  document.getElementById("projectSection").appendChild(block);
+}
+
+</script>
+
+</body>
+</html>

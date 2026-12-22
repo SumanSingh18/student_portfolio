@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <title>Register</title>
+  </head>
+
+  <body>
+    <div
+      class="wrapper"
+      style="
+        width: 460px;
+        min-height: 650px;
+        margin: 60px auto;
+        padding: 120px 40px 80px 40px;
+        background: rgb(200, 230, 249);
+        border-radius: 15px;
+        position: relative;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      "
+    >
+      <!-- Icon -->
+      <i
+        class="fa-solid fa-user-plus"
+        style="font-size: 50px; position: absolute; top: 20px; left: 40px"
+      ></i>
+
+      <!-- Title -->
+      <div class="form-header">
+        <div class="titles">
+          <div
+            class="title-login flip"
+            style="
+              font-size: 32px;
+              color: rgba(0, 0, 128, 0.6);
+              position: absolute;
+              top: 80px;
+              left: 40px;
+            "
+          >
+            Register
+          </div>
+        </div>
+      </div>
+
+      <form
+        action="{{ url_for('auth.register') }}"
+        method="POST"
+        style="margin-top: 40px"
+      >
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <p style="color: red; font-size: 0.85rem; margin-bottom: 8px;">
+                {{ message }}
+              </p>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Full Name -->
+        <div class="input-box">
+          <input
+            type="text"
+            name="full_name"
+            class="input-field"
+            required
+          />
+          <label class="label flip">Full Name</label>
+          <i class="fa-solid fa-id-card icon"></i>
+        </div>
+
+        <!-- Email -->
+        <div class="input-box">
+          <input
+            type="email"
+            name="email"
+            class="input-field"
+            required
+          />
+          <label class="label flip">Email</label>
+          <i class="fa-solid fa-envelope icon"></i>
+        </div>
+
+        <!-- Password -->
+        <div class="input-box">
+          <input
+            type="password"
+            name="password"
+            class="input-field"
+            required
+          />
+          <label class="label flip">Password</label>
+          <i class="fa-solid fa-lock icon"></i>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="input-box">
+          <input
+            type="password"
+            name="confirm_password"
+            class="input-field"
+            required
+          />
+          <label class="label flip">Confirm Password</label>
+          <i class="fa-solid fa-lock icon"></i>
+        </div>
+
+        <!-- Register Button -->
+        <div class="input-box">
+          <button type="submit" class="btn-submit">
+            <span class="flip">Sign Up</span>
+            <i class="fa-solid fa-user-check"></i>
+          </button>
+        </div>
+
+        <!-- Link to Login -->
+        <div class="switch-form" style="text-align:center; margin-top:12px">
+          <p>
+            Already have an account?
+            <a href="{{ url_for('auth.login') }}">Login</a>
+          </p>
+        </div>
+
+      </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>

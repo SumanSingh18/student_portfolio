@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Waiting for Approval...</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"/>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #3a95e0, #00d4df);
+      }
+      .clock-box {
+        padding: 50px 70px;
+        border-radius: 24px;
+        backdrop-filter: blur(12px);
+        background:  rgb(200, 230, 249);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        color: black;
+      }
+      #countdown {
+        font-size: 72px;
+        font-weight: 600;
+        letter-spacing: 4px;
+      }
+      #status {
+        font-size: 17px;
+        margin-top: 14px;
+        opacity: 0.9;
+      }
+      #sub-status {
+        font-size: 13px;
+        margin-top: 8px;
+        opacity: 0.7;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="clock-box">
+      <div id="countdown">01:00</div>
+      <div id="status">⏳ Waiting for portfolio owner to approve...</div>
+      <div id="sub-status">This page will update automatically</div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.1/socket.io.min.js"></script>
+    <script>
+      const viewerToken  = "{{ view_request.viewer_token }}";
+      const secondsTotal = {{ view_request.seconds_remaining }};
+      let secondsLeft = secondsTotal;
+      let expired = false;
+
+      function pad(n) { return String(n).padStart(2, "0"); }
+      
+      function tick() {
+        if (secondsLeft <= 0) {
+          expired = true;
+          document.getElementById("countdown").innerText  = "00:00";
+          document.getElementById("status").innerText     = "⏰ Time expired. Owner did not respond.";
+          document.getElementById("sub-status").innerText = "You can close this tab.";
+          clearInterval(timer);
+          return;
+        }
+        const m = Math.floor(secondsLeft / 60);
+        const s = secondsLeft % 60;
+        document.getElementById("countdown").innerText = pad(m) + ":" + pad(s);
+        secondsLeft--;
+      }
+      
+      tick();
+      const timer = setInterval(tick, 1000);
+
+      const socket = io();
+      
+      socket.on("connect", () => {
+        socket.emit("join_viewer_room", { viewer_token: viewerToken });
+      });
+
+      socket.on("request_approved", (data) => {
+        if (expired) return;
+        clearInterval(timer);
+        document.getElementById("status").innerText     = "✅ Access granted! Redirecting...";
+        document.getElementById("sub-status").innerText = "";
+        window.location.href = data.redirect;
+      });
+      socket.on("request_rejected", () => {
+        clearInterval(timer);
+        document.getElementById("countdown").innerText  = "❌";
+        document.getElementById("status").innerText     = "Access Denied by the portfolio owner.";
+        document.getElementById("sub-status").innerText = "You can close this tab.";
+      });
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <title>Login</title>
+  </head>
+
+  <body>
+    <div class="wrapper">
+      <i
+        class="fa-solid fa-user-graduate"
+        style="font-size: 50px; position: absolute; top: 20px; left: 40px"
+      ></i>
+
+      <div class="form-header">
+        <div class="titles">
+          <div
+            class="title-login"
+            style="
+              font-size: 30px;
+              color: rgba(0, 0, 128, 0.6);
+              position: absolute;
+              top: 80px;
+              left: 40px;
+            "
+          >
+            Login
+          </div>
+        </div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form
+        action="{{ url_for('auth.login') }}"
+        method="POST"
+        autocomplete="off"
+        class="login-form"
+      >
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <p style="color: red; font-size: 0.85rem; margin-bottom: 8px;">
+                {{ message }}
+              </p>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Email -->
+        <div class="input-box">
+          <input
+            type="email"
+            name="email"
+            class="input-field"
+            id="log-email"
+            required
+          />
+          <label for="log-email" class="label">Email</label>
+          <i class="fa-solid fa-envelope icon"></i>
+        </div>
+
+        <!-- Password -->
+        <div class="input-box">
+          <input type="password" name="password" class="input-field" id="log-pass" required />
+          <label for="log-pass" class="label">Password</label>
+          <i class="fa-solid fa-lock icon"></i>
+          <i class="fa-solid fa-eye toggle-pass"
+             style="position:absolute;top:50%;right:45px;transform:translateY(-50%);cursor:pointer;color:#555;font-size:16px;"
+             onclick="togglePassword('log-pass', this)"></i>
+        </div>
+
+        <div class="form-cols">
+          <div class="col-1"></div>
+          <div class="col-2">
+            <a href="#">Forgot password?</a>
+          </div>
+        </div>
+
+        <!-- Login Button -->
+        <div class="input-box">
+          <button type="submit" class="btn-submit">
+            Sign In <i class="fa-solid fa-right-to-bracket"></i>
+          </button>
+        </div>
+
+        <!-- Link to Register -->
+        <div class="switch-form">
+          <p>
+            Don't have an account?
+            <a href="{{ url_for('auth.register') }}">Register</a>
+          </p>
+        </div>
+
+      </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>

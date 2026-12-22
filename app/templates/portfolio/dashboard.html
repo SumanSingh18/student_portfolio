@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProfileX Dashboard</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+:root{
+    --primary:#0D1936;
+    --gradient:linear-gradient(135deg, #3a95e0, #00d4df);
+    --bg:#f5f7fb;
+    --white:#fff;
+    --shadow:rgba(0,0,0,0.08);
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:var(--bg);
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  height:auto;
+  align-items:stretch;
+  justify-content:flex-start;
+}
+
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 30px;
+  background:var(--gradient);
+  color:white;
+  box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+.logo{
+  font-size:22px;
+  font-weight:700;
+}
+
+.nav-icons i{
+  margin-left:20px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.nav-icons i:hover{
+  transform:scale(1.3);
+}
+
+.flash-container{
+  padding:10px 30px 0 30px;
+}
+
+.flash{
+  padding:10px 16px;
+  border-radius:8px;
+  margin-bottom:8px;
+  font-size:14px;
+  font-weight:500;
+}
+
+.flash.success{ background:#d4edda; color:#155724; }
+.flash.danger{  background:#f8d7da; color:#721c24; }
+.flash.info{    background:#d1ecf1; color:#0c5460; }
+
+.greeting{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  padding:25px 30px;
+  background:rgba(255,255,255,0.6);
+  backdrop-filter:blur(10px);
+}
+
+.greeting img{
+  width:90px;
+  height:90px;
+  border-radius:12px;
+  border:3px solid #4facfe;
+  object-fit:cover;
+}
+
+.container{
+  padding: 30px 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  flex:1;
+}
+
+.row{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:25px;
+  margin-bottom:25px;
+}
+
+.card{
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(8px);
+  border-radius:15px;
+  padding:20px;
+  box-shadow:0 6px 18px var(--shadow);
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-8px);
+}
+
+.section-title{
+  font-weight:600;
+  margin-bottom:10px;
+  color:var(--primary);
+}
+
+.item{
+  padding:8px 0;
+  border-bottom:1px solid #eee;
+  font-size:14px;
+  color:#444;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.item:last-child{
+  border-bottom:none;
+}
+
+.item small{
+  display:block;
+  color:#888;
+  font-size:12px;
+  margin-top:2px;
+}
+
+/* ── Certificate link badge ── */
+.cert-link {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  padding:3px 8px;
+  border-radius:20px;
+  background: var(--gradient);
+  color:white;
+  text-decoration:none;
+  white-space:nowrap;
+  flex-shrink:0;
+  transition:0.2s;
+}
+
+.cert-link:hover {
+  opacity:0.85;
+  transform:scale(1.05);
+}
+
+.item-text {
+  flex:1;
+}
+
+.empty-state{
+  color:#aaa;
+  font-size:13px;
+  font-style:italic;
+}
+
+.skill{
+  display:inline-block;
+  background:var(--gradient);
+  color:white;
+  padding:6px 12px;
+  margin:5px;
+  border-radius:20px;
+  font-size:12px;
+}
+
+.popup{
+  position:fixed;
+  top:80px;
+  right:20px;
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  display:none;
+  width:260px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.2);
+  z-index:999;
+}
+
+button{
+  margin-top:10px;
+  padding:7px 12px;
+  border:none;
+  border-radius:8px;
+  background:var(--gradient);
+  color:white;
+  cursor:pointer;
+  font-family:'Poppins',sans-serif;
+  font-size:13px;
+}
+
+button:hover{
+  opacity:0.85;
+}
+
+.footer{
+  text-align:center;
+  padding:18px;
+  background:var(--gradient);
+  color:white;
+  font-size:14px;
+  font-weight:500;
+  box-shadow:0 -3px 10px rgba(0,0,0,0.1);
+}
+
+@media(max-width:768px){
+  .greeting{
+    flex-direction:column;
+    text-align:center;
+  }
+  .row{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="logo">🚀 ProfileX</div>
+  <div class="nav-icons">
+    <i class="fa-solid fa-share-nodes" onclick="sharePortfolio()" title="Share Portfolio"></i>
+    <i class="fa-solid fa-bell" onclick="showPopup()" title="Notifications"></i>
+    <i class="fa-solid fa-user-pen" onclick="window.location.href='{{ url_for('portfolio.upload') }}'" title="Edit Profile"></i>
+    <i class="fa-solid fa-right-from-bracket" onclick="window.location.href='{{ url_for('auth.logout') }}'" title="Logout"></i>
+  </div>
+</div>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- GREETING -->
+<div class="greeting">
+  {% if current_user.profile_pic %}
+    <img src="{{ url_for('portfolio.uploaded_file', filename=current_user.profile_pic) }}" alt="Profile Photo">
+  {% else %}
+    <img src="https://ui-avatars.com/api/?name={{ current_user.full_name | urlencode }}&background=4facfe&color=fff&size=90" alt="Avatar">
+  {% endif %}
+  <div>
+    <h2 id="greet">Hello, {{ current_user.full_name }}</h2>
+    <p>{{ current_user.bio or '' }}</p>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <div class="row">
+
+    <!-- PROFILE CARD -->
+    <div class="card">
+      <div class="section-title">👤 Profile</div>
+      <h3>{{ current_user.full_name }}</h3>
+      <p style="margin-top:6px;font-size:13px;color:#666;">{{ current_user.email }}</p>
+      {% if current_user.contact %}
+        <p style="margin-top:4px;font-size:13px;color:#666;">📞 {{ current_user.contact }}</p>
+      {% endif %}
+      {% if current_user.address %}
+        <p style="margin-top:4px;font-size:13px;color:#666;">📍 {{ current_user.address }}</p>
+      {% endif %}
+      {% if current_user.dob %}
+        <p style="margin-top:4px;font-size:13px;color:#666;">🎂 {{ current_user.dob }}</p>
+      {% endif %}
+    </div>
+
+    <!-- SKILLS CARD -->
+    <div class="card">
+      <div class="section-title">🛠 Skills</div>
+      {% if grouped_files['Skill'] %}
+        {% for item in grouped_files['Skill'] %}
+          <span class="skill">{{ item.title }}</span>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">No skills added yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- EDUCATION CARD -->
+    <div class="card">
+      <div class="section-title">🎓 Education</div>
+      {% if grouped_files['Education'] %}
+        {% for item in grouped_files['Education'] %}
+          <div class="item">
+            <div class="item-text">
+              {{ item.title }}
+              {% if item.description %}
+                <small>{{ item.description }}</small>
+              {% endif %}
+            </div>
+            {% if item.cert_file %}
+              <a href="{{ url_for('portfolio.uploaded_file', filename=item.cert_file) }}"
+                 target="_blank"
+                 class="cert-link"
+                 title="View Certificate">
+                📎 View
+              </a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">No education added yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <div class="row">
+
+    <!-- PROJECTS CARD -->
+    <div class="card">
+      <div class="section-title">🚀 Projects</div>
+      {% if grouped_files['Project'] %}
+        {% for item in grouped_files['Project'] %}
+          <div class="item">
+            <div class="item-text">
+              {{ item.title }}
+              {% if item.description %}
+                <small>{{ item.description }}</small>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">No projects added yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- CERTIFICATES CARD -->
+    <div class="card">
+      <div class="section-title">📜 Courses / Certifications</div>
+      {% if grouped_files['Course'] %}
+        {% for item in grouped_files['Course'] %}
+          <div class="item">
+            <div class="item-text">
+              {{ item.title }}
+              {% if item.description %}
+                <small>{{ item.description }}</small>
+              {% endif %}
+            </div>
+            {% if item.cert_file %}
+              <a href="{{ url_for('portfolio.uploaded_file', filename=item.cert_file) }}"
+                 target="_blank"
+                 class="cert-link"
+                 title="View Certificate">
+                📎 View
+              </a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">No courses added yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  © {{ current_year }} ProfileX | All Rights Reserved
+</footer>
+
+<!-- NOTIFICATION POPUP -->
+<div id="popup" class="popup">
+  <b>Approval Request</b>
+  <p id="popup-msg">No pending requests.</p>
+  <div id="popup-actions" style="display:none;">
+    <button id="btn-approve">Approve</button>
+    <button id="btn-reject">Reject</button>
+  </div>
+  <button onclick="document.getElementById('popup').style.display='none'"
+          style="background:#ccc;color:#333;margin-top:8px;">Close</button>
+  <form action="/regenerate-link" method="POST" style="margin-top:6px;">
+    <button type="submit" style="background:#ff7eb3;">
+      🔄 Regenerate Link
+    </button>
+  </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.1/socket.io.min.js"></script>
+<script>
+// ── Greeting based on time of day ──────────────────────────────────────
+const hour = new Date().getHours();
+const greeting = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
+document.getElementById("greet").innerText = greeting + ", {{ current_user.full_name }}";
+
+// ── Share Portfolio ────────────────────────────────────────────────────
+function sharePortfolio(){
+  const shareToken = "{{ share_link.token if share_link else '' }}";
+  if(!shareToken){ alert("No token found"); return; }
+  const link = window.location.origin + "/share/" + shareToken;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link);
+  } else {
+    const tempInput = document.createElement("input");
+    tempInput.value = link;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    document.execCommand("copy");
+    document.body.removeChild(tempInput);
+  }
+  const popup = document.getElementById("popup");
+  document.getElementById("popup-msg").innerHTML =
+    `Link copied!<br><a href="${link}" target="_blank">${link}</a>`;
+  document.getElementById("popup-actions").style.display = "none";
+  popup.style.display = "block";
+}
+
+function showPopup(){
+  document.getElementById("popup").style.display = "block";
+}
+
+// ── SocketIO — real-time doorbell ──────────────────────────────────────
+const socket = io();
+let currentRequestId = null;
+
+socket.on('connect', () => {
+  socket.emit('join_owner_room', {});
+});
+
+socket.on('view_request', (data) => {
+  currentRequestId = data.request_id;
+  document.getElementById("popup-msg").innerText =
+    "Someone wants to view your portfolio! (" + data.seconds + "s to respond)";
+  document.getElementById("popup-actions").style.display = "block";
+  document.getElementById("popup").style.display = "block";
+});
+
+document.getElementById("btn-approve").onclick = function(){
+  if(!currentRequestId) return;
+  fetch('/approve/' + currentRequestId, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById("popup-msg").innerText =
+        data.ok ? "✅ Access Approved!" : "⏰ Request expired.";
+      document.getElementById("popup-actions").style.display = "none";
+    });
+};
+
+document.getElementById("btn-reject").onclick = function(){
+  if(!currentRequestId) return;
+  fetch('/reject/' + currentRequestId, { method: 'POST' })
+    .then(r => r.json())
+    .then(() => {
+      document.getElementById("popup-msg").innerText = "❌ Access Rejected.";
+      document.getElementById("popup-actions").style.display = "none";
+    });
+};
+</script>
+
+<!-- SESSION EXPIRY POPUP -->
+<div id="session-popup" style="
+  display:none;
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:rgba(0,0,0,0.6);
+  z-index:9999;
+  justify-content:center;
+  align-items:center;
+">
+  <div style="
+    background:white;
+    border-radius:16px;
+    padding:40px 50px;
+    text-align:center;
+    box-shadow:0 16px 40px rgba(0,0,0,0.3);
+    font-family:'Poppins',sans-serif;
+  ">
+    <div style="font-size:48px;">⏰</div>
+    <h2 style="margin:12px 0 8px; color:#0D1936;">Session Expired</h2>
+    <p style="color:#666; margin-bottom:8px;">You have been inactive for 2 minutes.</p>
+    <p style="color:#444; font-size:15px;">Redirecting to login in...</p>
+    <div id="session-countdown" style="
+      font-size:64px; font-weight:700;
+      background:linear-gradient(135deg,#3a95e0,#00d4df);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      margin:10px 0;
+    ">3</div>
+  </div>
+</div>
+
+<script>
+  let popupShown = false;
+
+  setInterval(function() {
+    fetch('/auth/check-session')
+      .then(r => r.json())
+      .then(data => {
+        if (!data.valid && !popupShown) {
+          showSessionPopup();
+        }
+      })
+      .catch(() => {});
+  }, 20000);
+
+  function showSessionPopup() {
+    popupShown = true;
+    const popup = document.getElementById('session-popup');
+    popup.style.display = 'flex';
+    let count = 3;
+    document.getElementById('session-countdown').innerText = count;
+    const interval = setInterval(() => {
+      count--;
+      document.getElementById('session-countdown').innerText = count;
+      if (count <= 0) {
+        clearInterval(interval);
+        window.location.href = "{{ url_for('auth.session_expired') }}";
+      }
+    }, 1000);
+  }
+</script>
+
+</body>
+</html>
